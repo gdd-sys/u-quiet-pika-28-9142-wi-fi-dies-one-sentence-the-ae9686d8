@@ -118,8 +118,48 @@ def validate(entry: str) -> None:
         cursor = index + len(beat)
 
 
+def audit_backup_plan(entry: str = ENTRY) -> dict:
+    """Audit the escalation geometry the joke depends on.
+
+    Format checks prove the line is legal; this audit proves it is
+    shaped like the intended joke:
+
+    - the fridge is visited twice -- once as a ritual at the start
+      and once as the callback at the end -- and never in between,
+      so the final clause reads as a return, not a repeat;
+    - the three backup activities (fridge, houseplants, family)
+      escalate from object to plant to people, each starting later
+      than the previous one;
+    - the callback clause after the semicolon is short (under a
+      quarter of the line), so the punchline arrives fast once the
+      list has done its work.
+    """
+    fridge_visits = entry.lower().count("fridge")
+    if fridge_visits != 2:
+        raise ValueError(f"fridge must appear exactly twice, found {fridge_visits}")
+    stages = [
+        entry.index("check the fridge"),
+        entry.index("apologize to my houseplants"),
+        entry.index("introduce myself to my family"),
+    ]
+    if stages != sorted(stages):
+        raise ValueError("backup activities must escalate object -> plant -> people")
+    callback = entry.split(";", 1)[1].strip()
+    if len(callback) * 4 >= len(entry):
+        raise ValueError("callback clause is too long to land as a punchline")
+    if not callback.startswith("only the fridge light"):
+        raise ValueError("callback must open on the fridge light")
+    return {
+        "fridge_visits": fridge_visits,
+        "stage_starts": stages,
+        "callback_chars": len(callback),
+        "headroom_chars": MAX_CHARS - len(entry),
+    }
+
+
 def main() -> int:
     validate(ENTRY)
+    audit_backup_plan(ENTRY)
 
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
